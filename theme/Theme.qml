@@ -3,7 +3,15 @@ import QtQuick
 QtObject {
     // ===== Mode =====
     property bool isDarkMode: true
-    property bool isRTL: false
+    readonly property bool isRTL: localizer.rtl
+    readonly property string language: localizer.language
+    function t(key, args = [], fallback = "") {
+        return language ? localizer.text(key, args, fallback) : fallback
+    }
+    function list(key) {
+        const values = language ? localizer.value(key) : null
+        return Array.isArray(values) ? values : []
+    }
 
     readonly property int headerHeight: 48
 

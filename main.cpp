@@ -4,6 +4,7 @@
 #include <audiobackend.h>
 #include <QQuickStyle>
 #include <version.h>
+#include "translator.h"
 
 int main(int argc, char *argv[])
 {
@@ -11,13 +12,15 @@ int main(int argc, char *argv[])
 
     app.setApplicationVersion(VERSION_STRING);
 
-    AudioBackend *audioBackend = new AudioBackend(nullptr);
+    Translator translator;
+    AudioBackend audioBackend(translator);
 
     QQuickStyle::setStyle("Fusion");
 
     QQmlApplicationEngine engine;
 
-    engine.rootContext()->setContextProperty("audioBackend", audioBackend);
+    engine.rootContext()->setContextProperty("localizer", &translator);
+    engine.rootContext()->setContextProperty("audioBackend", &audioBackend);
 
     QObject::connect(
         &engine,

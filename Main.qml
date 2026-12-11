@@ -10,7 +10,7 @@ ApplicationWindow {
     width: 360
     height: 640
     visible: true
-    title: "Walkie Talkie"
+    title: appTheme.t("app.title")
 
     Theme { id: appTheme }
 
@@ -47,25 +47,6 @@ ApplicationWindow {
     readonly property bool transmitting:
         handsFree ? handsFreeLatched : pttPressed
 
-    /* ========= LOCALIZATION ========= */
-    readonly property bool isRTL: appTheme.isRTL
-
-    readonly property string txtTransmitting: isRTL ? "در حال ارسال" : "Transmitting..."
-    readonly property string txtPressToTalk:  isRTL ? "برای مکالمه بفشارید" : "Press to Talk"
-    readonly property string txtVideoCall: isRTL ? "تماس تصویری" : "Video Call"
-
-    readonly property string txtSender:       isRTL ? "فرستنده: " : "Sender: "
-    readonly property string txtMsgContent:   isRTL ? "محتوای پیام: " : "Message: "
-
-    readonly property string txtInputPlaceholder: isRTL ? "پیام..." : "Message..."
-    readonly property string txtSend:             isRTL ? "ارسال" : "Send"
-
-    readonly property string txtAlwaysTransmitting: isRTL ? "همیشه در حال ارسال" : "Always Transmitting"
-
-    readonly property string txtNewVersionToast: isRTL ? "نسخه جدید یافت شد\nنسخه: " : "New Version found\nVersion: "
-
-
-
     /* ========= HEADER ========= */
     WalkieHeader {
         id: header
@@ -101,7 +82,7 @@ ApplicationWindow {
 
             Text {
                 anchors.centerIn: parent
-                text: transmitting ? txtTransmitting : txtPressToTalk
+                text: transmitting ? appTheme.t("talk.active") : appTheme.t("talk.press")
                 color: transmitting ? "white" : "black"
                 font.pixelSize: appTheme.fontSize.sm
                 font.bold: true
@@ -156,7 +137,7 @@ ApplicationWindow {
             }
 
             ToolTip.visible: videoCallMouseArea.containsMouse
-            ToolTip.text: txtVideoCall
+            ToolTip.text: appTheme.t("talk.video")
 
             MouseArea {
                 id: videoCallMouseArea
@@ -212,7 +193,7 @@ ApplicationWindow {
                             Text {
                                 id: messageFrom
                                 width: parent.width
-                                text: txtSender + model.from
+                                text: appTheme.t("chat.sender", [model.from === "me" ? appTheme.t("chat.me") : model.from])
                                 textFormat: Text.RichText
                                 wrapMode: Text.Wrap
                                 font.pixelSize: appTheme.fontSize.sm
@@ -222,7 +203,7 @@ ApplicationWindow {
                             Text {
                                 id: messageText
                                 width: parent.width
-                                text: txtMsgContent + model.message
+                                text: appTheme.t("chat.content", [model.message])
                                 textFormat: Text.RichText
                                 wrapMode: Text.Wrap
                                 font.pixelSize: appTheme.fontSize.sm
@@ -251,13 +232,13 @@ ApplicationWindow {
                         theme: appTheme
                         anchors.fill: parent
                         anchors.margins: 8
-                        placeholderText: txtInputPlaceholder
+                        placeholderText: appTheme.t("chat.placeholder")
                     }
                 }
 
                 CButton {
                     theme: appTheme
-                    text: txtSend
+                    text: appTheme.t("chat.send")
                     width: 70
                     height: 60
                     backgroundColor: appTheme.surfaceAlt
@@ -287,7 +268,7 @@ ApplicationWindow {
             anchors.margins: appTheme.spacing.sm
 
             Text {
-                text: txtAlwaysTransmitting
+                text: appTheme.t("talk.always")
                 Layout.fillWidth: true
                 color: appTheme.textPrimary
             }
@@ -340,7 +321,7 @@ ApplicationWindow {
             onCancelClicked: {
                 settingsDialog.close()
             }
-            onApplyClicked: {
+            onApplyClicked: function(myId, sendToId, inputDeviceIndex, outputDeviceIndex, outputBufferSize) {
                 settingapplied(
                     myId,
                     sendToId,
@@ -371,10 +352,10 @@ ApplicationWindow {
             anchors.fill: parent
             theme: appTheme
 
-            appName: "Walkie Talkie"
+            appName: appTheme.t("app.title")
             appVersion: Qt.application.version
             appBuildDate: "2026-04-01"
-            appDescription: "Industrial robot monitoring and control software."
+            appDescription: appTheme.t("about.description")
 
             companyName: "Verya-Co"
             companyWebsite: "https://verya-co.ir/"
@@ -401,15 +382,15 @@ ApplicationWindow {
         }
 
         function onNewVersionFound(_versionCode){
-            reportToast.showMessage(false, txtNewVersionToast + _versionCode)
+            reportToast.showMessage(false, "status.version", [_versionCode])
         }
 
         function onNewTextMessage(_msg,_frm){
             chatModel.insert(0,{message: _msg,from: _frm})
         }
 
-        function onDebugMessage(_state,_msg){
-            reportToast.showMessage(_state,_msg)
+        function onDebugMessage(_state,key,args){
+            reportToast.showMessage(_state,key,args)
         }
     }
 

@@ -1,0 +1,74 @@
+{
+  "app": {
+    "title": "Walkie Talkie",
+    "language": "Language"
+  },
+  "talk": {
+    "active": "Transmitting…",
+    "press": "Press to talk",
+    "video": "Video call",
+    "always": "Always transmitting"
+  },
+  "chat": {
+    "sender": "Sender: {0}",
+    "content": "Message: {0}",
+    "me": "Me",
+    "placeholder": "Message…",
+    "send": "Send"
+  },
+  "status": {
+    "version": "New version available: {0}",
+    "groups": "Recipient group: {0}, sender group: {1}"
+  },
+  "settings": {
+    "title": "Settings",
+    "uuid": "Your unique ID",
+    "input": "Audio input source",
+    "output": "Audio output device",
+    "group": "Your group",
+    "target": "Target group (255 for broadcast)",
+    "buffer": "Output buffer size",
+    "sizes": [
+      "1 KB",
+      "2 KB",
+      "3 KB"
+    ]
+  },
+  "actions": {
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "about": {
+    "powered": "Powered by",
+    "info": "Version information",
+    "company": "Company:",
+    "website": "Website:",
+    "email": "Email:",
+    "version": "Version:",
+    "date": "Build date:",
+    "description": "Industrial robot monitoring and control software."
+  },
+  "nav": {
+    "chats": "Chats",
+    "contacts": "Contacts"
+  },
+  "audio": {
+    "inputError": "Cannot use the audio input device.",
+    "outputError": "Cannot use the audio output device.",
+    "denied": "Change your group ID to send messages.",
+    "inputFormat": "Input format changed: {0} Hz, channels: {1}, format: {2}.",
+    "outputFormat": "Output format changed: {0} Hz, channels: {1}, format: {2}.",
+    "unsupported": "Unsupported audio format.",
+    "noOutput": "Received {0} bytes; no audio output."
+  },
+  "notify": {
+    "changed": "Settings changed",
+    "bind": "Could not bind the UDP server.",
+    "ready": "UDP server is ready.",
+    "message": "From: {0}\nMessage: {1}",
+    "channel": "Walkie Talkie notifications",
+    "start": "Start",
+    "stop": "Stop"
+  }
+}

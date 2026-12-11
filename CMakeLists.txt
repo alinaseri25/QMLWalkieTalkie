@@ -25,7 +25,7 @@ find_package(Qt6 REQUIRED COMPONENTS Core Quick QuickControls2 Multimedia)
 qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(QMLWalkieTalkie
-    main.cpp
+    main.cpp translator.h translator.cpp
 )
 
 set_target_properties(QMLWalkieTalkie PROPERTIES
@@ -54,6 +54,7 @@ qt_add_qml_module(QMLWalkieTalkie
 qt6_add_resources(QMLWalkieTalkie "qmlchartsgallery"
     PREFIX "/"
     FILES
+        lang/US-En.lang lang/IR-Fa.lang lang/SA-Ar.lang lang/CN-Zh.lang
         version.txt
         WalkieTalkie.png
 )

@@ -4,6 +4,7 @@
 // ---------- Project Headers ----------
 #include <../../QtLibraries/packetStructs.hpp>
 #include <version.h>
+#include "translator.h"
 
 // ---------- C++ Standard ----------
 #include <utility>
@@ -72,7 +73,7 @@ class AudioBackend : public QObject
                        NOTIFY devicesChanged)
 
 public:
-    explicit AudioBackend(QObject *parent = nullptr);
+    explicit AudioBackend(Translator &translator, QObject *parent = nullptr);
 
     QAbstractItemModel* inputDevicesModel();
     QAbstractItemModel* outputDevicesModel();
@@ -82,7 +83,7 @@ signals:
     void setWindowsTittle(const QString &Tittle);
     void devicesChanged();
     void newVersionFound(uint32_t versionCode);
-    void debugMessage(bool _state,const QString &_message);
+    void debugMessage(bool _state,const QString &key, const QVariantList &args = {});
     void newTextMessage(const QString &_msg,const QString &_frm);
     void setUUID(const QString &UUID);
 
@@ -104,6 +105,7 @@ private:
     QString getOrCreatePersistentId(void);
     void askForPermission(const QStringList &permissions, int requestCode);
 
+    Translator &translator;
     QByteArray buffer;
     QList<QByteArray> packets;
     QTimer processPacketsTimer;

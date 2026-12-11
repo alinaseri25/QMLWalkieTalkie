@@ -24,9 +24,9 @@ Rectangle {
 
         Repeater {
             model: [
-                { icon: "💬", label: "Chats" },
-                { icon: "👥", label: "Contacts" },
-                { icon: "⚙️", label: "Settings" }
+                { icon: "💬", label: theme.t("nav.chats") },
+                { icon: "👥", label: theme.t("nav.contacts") },
+                { icon: "⚙️", label: theme.t("settings.title") }
             ]
 
             delegate: Item {

@@ -1,0 +1,74 @@
+{
+  "app": {
+    "title": "对讲机",
+    "language": "语言"
+  },
+  "talk": {
+    "active": "正在发射…",
+    "press": "按住说话",
+    "video": "视频通话",
+    "always": "持续发射"
+  },
+  "chat": {
+    "sender": "发送者：{0}",
+    "content": "消息：{0}",
+    "me": "我",
+    "placeholder": "输入消息…",
+    "send": "发送"
+  },
+  "status": {
+    "version": "发现新版本：{0}",
+    "groups": "接收组：{0}，发送组：{1}"
+  },
+  "settings": {
+    "title": "设置",
+    "uuid": "您的唯一标识",
+    "input": "音频输入设备",
+    "output": "音频输出设备",
+    "group": "本机组号",
+    "target": "目标组（255 为广播）",
+    "buffer": "输出缓冲区大小",
+    "sizes": [
+      "1 KB",
+      "2 KB",
+      "3 KB"
+    ]
+  },
+  "actions": {
+    "apply": "应用",
+    "cancel": "取消",
+    "close": "关闭"
+  },
+  "about": {
+    "powered": "开发者",
+    "info": "版本信息",
+    "company": "公司：",
+    "website": "网站：",
+    "email": "电子邮箱：",
+    "version": "版本：",
+    "date": "构建日期：",
+    "description": "工业机器人监控软件。"
+  },
+  "nav": {
+    "chats": "聊天",
+    "contacts": "联系人"
+  },
+  "audio": {
+    "inputError": "无法使用音频输入设备。",
+    "outputError": "无法使用音频输出设备。",
+    "denied": "请更改组号以发送消息。",
+    "inputFormat": "输入格式已更改：{0} Hz，声道数：{1}，格式：{2}。",
+    "outputFormat": "输出格式已更改：{0} Hz，声道数：{1}，格式：{2}。",
+    "unsupported": "不支持此音频格式。",
+    "noOutput": "已收到 {0} 字节；无音频输出。"
+  },
+  "notify": {
+    "changed": "设置已更改",
+    "bind": "UDP 服务器无法绑定端口。",
+    "ready": "UDP 服务器已就绪。",
+    "message": "来自：{0}\n消息：{1}",
+    "channel": "对讲机通知",
+    "start": "开始",
+    "stop": "停止"
+  }
+}

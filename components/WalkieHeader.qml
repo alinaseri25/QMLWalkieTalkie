@@ -17,36 +17,53 @@ Rectangle {
 
     Text {
         anchors.centerIn: parent
-        text: theme.isRTL ? "واکی‌تاکی" : "Walkie Talkie"
+        text: theme.t("app.title")
         font.pixelSize: theme.fontSize.md
         font.bold: true
         color: theme.textPrimary
     }
 
-    /* ========= LANGUAGE BUTTON (سمت مخالف) ========= */
-    Rectangle {
-        id: langPanel
-        width: 42
+    ToolButton {
+        id: languageButton
+        objectName: "languageButton"
+        width: 56
         height: 42
-        radius: width / 2
-        color: theme.surfaceAlt
-
-        // 👇 مهم — سمت چپ تعریف می‌کنیم
-        // Mirroring خودش جای آن را عوض می‌کند
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         anchors.leftMargin: theme.spacing.sm
-
-        Text {
-            anchors.centerIn: parent
-            text: theme.isRTL ? "🇮🇷" : "🇬🇧"
-            font.pixelSize: 18
+        text: theme.language
+        Accessible.name: theme.t("app.language")
+        contentItem: Text {
+            text: languageButton.text
+            color: root.theme.textPrimary
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
         }
-
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                theme.isRTL = !theme.isRTL
+        background: Rectangle {
+            radius: theme.radius.md
+            color: theme.surfaceAlt
+        }
+        onClicked: languageMenu.open()
+        Menu {
+            id: languageMenu
+            width: 96
+            x: root.theme.isRTL ? languageButton.width - width : 0
+            y: languageButton.height
+            background: Rectangle {
+                color: root.theme.surfaceAlt
+                radius: root.theme.radius.md
+                border.color: root.theme.border
+            }
+            Repeater {
+                model: localizer.languages
+                MenuItem {
+                    required property string modelData
+                    text: modelData
+                    checked: root.theme.language === modelData
+                    palette.text: root.theme.textPrimary
+                    palette.windowText: root.theme.textPrimary
+                    onTriggered: localizer.load(modelData)
+                }
             }
         }
     }

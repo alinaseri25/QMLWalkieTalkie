@@ -64,8 +64,8 @@ extern "C"
 }
 #endif
 
-AudioBackend::AudioBackend(QObject *parent)
-    : QObject{parent}
+AudioBackend::AudioBackend(Translator &translator, QObject *parent)
+    : QObject{parent}, translator(translator)
 {
     qWarning() << QString("app version : %1").arg(VERSION_STRING);
     CurrentID = getOrCreatePersistentId();
@@ -144,7 +144,7 @@ void AudioBackend::onSettingapplied(int myId, int sendToId, int inputDeviceIndex
     _outputDeviceIndex = outputDeviceIndex;
     _bufferSize = outputBufferSize;
     initializeAudio();
-    updateNotification(QString("QMLWalkieTalkie"),QString("settings changed"));
+    updateNotification(translator.text("app.title"), translator.text("notify.changed"));
 }
 
 void AudioBackend::onStartSend()
@@ -169,7 +169,7 @@ void AudioBackend::onStartSend()
     initializeAudio();
     if(!m_audioInput)
     {
-        emit debugMessage(false,QString("We cannot connect to audioInput device..."));
+        emit debugMessage(false, "audio.inputError");
         return;
     }
     m_input = m_audioInput->start();
@@ -199,7 +199,7 @@ void AudioBackend::onSendMessage(QString _msg)
 {
     if(_myId == 0)
     {
-        emit debugMessage(false,QString("You're not premitted to send message\r\nplease change your ID"));
+        emit debugMessage(false, "audio.denied");
         return;
     }
 
@@ -262,12 +262,15 @@ void AudioBackend::updateNotification(QString Tittle, QString Text, bool alert)
     QJniObject::callStaticMethod<void>(
         cls,
         "postNotification",
-        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;IZ)V",
+        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;IZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
         context.object(),
         jTitle.object<jstring>(),
         jMsg.object<jstring>(),
         notifyId,
-        alert);
+        jboolean(alert),
+        QJniObject::fromString(translator.text("notify.channel")).object<jstring>(),
+        QJniObject::fromString(translator.text("notify.start")).object<jstring>(),
+        QJniObject::fromString(translator.text("notify.stop")).object<jstring>());
 #endif
 }
 
@@ -279,13 +282,13 @@ void AudioBackend::makeUDPserver()
     if(!Server->bind(QHostAddress::AnyIPv4, PortNumber,
                       QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint))
     {
-        updateNotification(QString("QMLWalkieTalkie"),QString("Error : Cannot Bind Server"));
+        updateNotification(translator.text("app.title"), translator.text("notify.bind"));
     }
     else
     {
         multicastAddress = QHostAddress("239.99.55.11");
         Server->joinMulticastGroup(multicastAddress);
-        updateNotification(QString("QMLWalkieTalkie"),QString("Now UDP Server ready to use"));
+        updateNotification(translator.text("app.title"), translator.text("notify.ready"));
     }
     connect(Server,&QUdpSocket::readyRead,this,&AudioBackend::onUDPReadyRead);
 
@@ -307,8 +310,7 @@ void AudioBackend::initializeAudio()
             m_format = m_Inputdevice.preferredFormat();
             qDebug() << QString("m_Inputdevice Replaced with preferredFormat(); sample rate : %1 , channel count : %2 , audio Format : %3 ")
                             .arg(m_format.sampleRate()).arg(m_format.channelCount()).arg(m_format.sampleFormat());
-            emit debugMessage(true,QString("m_Inputdevice Replaced with preferredFormat(); sample rate : %1 , channel count : %2 , audio Format : %3 ")
-                                        .arg(m_format.sampleRate()).arg(m_format.channelCount()).arg(m_format.sampleFormat()));
+            emit debugMessage(true, "audio.inputFormat", {m_format.sampleRate(), m_format.channelCount(), int(m_format.sampleFormat())});
         }
         createAudioInput();
     }
@@ -321,8 +323,7 @@ void AudioBackend::initializeAudio()
             m_format = m_Inputdevice.preferredFormat();
             qDebug() << QString("m_Outputdevice Replaced with preferredFormat(); sample rate : %1 , channel count : %2 , audio Format : %3 ")
                             .arg(m_format.sampleRate()).arg(m_format.channelCount()).arg(m_format.sampleFormat());
-            emit debugMessage(true,QString("m_Outputdevice Replaced with preferredFormat(); sample rate : %1 , channel count : %2 , audio Format : %3 ")
-                                        .arg(m_format.sampleRate()).arg(m_format.channelCount()).arg(m_format.sampleFormat()));
+            emit debugMessage(true, "audio.outputFormat", {m_format.sampleRate(), m_format.channelCount(), int(m_format.sampleFormat())});
         }
         createAudioOutput();
     }
@@ -339,7 +340,7 @@ void AudioBackend::createAudioInput()
     m_audioInput = new QAudioSource(m_Inputdevice, m_format, this);
     if(!m_audioInput)
     {
-        emit debugMessage(false,QString("Cannot use this AudioInput Device"));
+        emit debugMessage(false, "audio.inputError");
         return;
     }
 
@@ -371,7 +372,7 @@ void AudioBackend::createAudioOutput()
     m_audioOutput = new QAudioSink(m_Outputdevice, m_format, this);
     if(!m_audioOutput)
     {
-        emit debugMessage(false,QString("Cannot use this AudioOutput Device"));
+        emit debugMessage(false, "audio.outputError");
         return;
     }
     m_output = m_audioOutput->start();
@@ -494,7 +495,7 @@ void AudioBackend::onReadInput()
 {
     if(_myId == 0)
     {
-        emit debugMessage(false,QString("You're not premitted to send message\r\nplease change your ID"));
+        emit debugMessage(false, "audio.denied");
         return;
     }
     if(m_input->bytesAvailable() >= _bufferSize)
@@ -583,7 +584,7 @@ void AudioBackend::onProcessPacketsTimerTimeout()
                     else
                     {
                         qDebug() << QString("Current sound not supported!");
-                        emit debugMessage(false,QString("Current sound not supported!"));
+                        emit debugMessage(false, "audio.unsupported");
                         return;
                     }
 
@@ -592,19 +593,19 @@ void AudioBackend::onProcessPacketsTimerTimeout()
                 else
                 {
                     qDebug() << QString("Data in : %1 \r\nm_output is null").arg(packets.first().size());
-                    emit debugMessage(false,QString("Data in : %1 \r\nm_output is null").arg(packets.first().size()));
+                    emit debugMessage(false, "audio.noOutput", {packets.first().size()});
                 }
             }
             else if(obj["type"].toInt(0) == TextMessage)
             {
                 emit newTextMessage(QString("<p style=\"color: white;\">%1</p>").arg(obj["msg"].toString("")),obj["senderID"].toString("0"));
-                updateNotification(QString("QMLWalkieTalkie"),QString("from : %1\r\ncontent: %2").arg(obj["senderID"].toString("0"),obj["msg"].toString("")),true);
+                updateNotification(translator.text("app.title"), translator.text("notify.message", {obj["senderID"].toString("0"), obj["msg"].toString()}), true);
             }
         }
         else
         {
             qDebug() << QString("pack.Recipient : %1 - pack.Sender : %2").arg(obj["recipientGP"].toString("0").toULongLong()).arg(obj["senderGP"].toString("0").toULongLong());
-            emit debugMessage(false,QString("pack.Recipient : %1 - pack.Sender : %2").arg(obj["recipientGP"].toString("0").toULongLong()).arg(obj["senderGP"].toString("0").toULongLong()));
+            emit debugMessage(false, "status.groups", {obj["recipientGP"].toString("0"), obj["senderGP"].toString("0")});
         }
     }
 }

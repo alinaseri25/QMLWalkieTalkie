@@ -9,7 +9,7 @@ Item {
 
     required property var theme
 
-    property string appName: "Application Name"
+    property string appName: theme.t("app.title")
     property string appVersion: "1.0.0"
     property string appBuildDate: "2024-01-15"
     property string appDescription: ""
@@ -19,8 +19,8 @@ Item {
     property string logoSource: ""
     property bool showCompanySection: companyName !== "" || companyWebsite !== "" || companyEmail !== ""
     property bool showVersionSection: true
-    property string companySectionTitle: qsTr("Powered by")
-    property string versionSectionTitle: qsTr("Version Information")
+    property string companySectionTitle: theme.t("about.powered")
+    property string versionSectionTitle: theme.t("about.info")
 
     signal closeRequested()
 
@@ -111,7 +111,7 @@ Item {
                                 visible: root.companyName !== ""
 
                                 Text {
-                                    text: theme.isRTL ? qsTr("شرکت: ") : qsTr("Company Name:")
+                                    text: root.theme.t("about.company")
                                     font.pixelSize: theme.fontSize.md
                                     color: theme.textPrimary
                                     Layout.preferredWidth: 110
@@ -132,7 +132,7 @@ Item {
                                 visible: root.companyWebsite !== ""
 
                                 Text {
-                                    text: theme.isRTL ? qsTr("وبسایت: ") : qsTr("Website:")
+                                    text: root.theme.t("about.website")
                                     font.pixelSize: theme.fontSize.md
                                     color: theme.textPrimary
                                     Layout.preferredWidth: 110
@@ -164,7 +164,7 @@ Item {
                                 visible: root.companyEmail !== ""
 
                                 Text {
-                                    text: theme.isRTL ? qsTr("پست الکترونیک: ") : qsTr("Email:")
+                                    text: root.theme.t("about.email")
                                     font.pixelSize: theme.fontSize.md
                                     color: theme.textPrimary
                                     Layout.preferredWidth: 110
@@ -216,7 +216,7 @@ Item {
                                 spacing: theme.spacing.sm
 
                                 Text {
-                                    text: theme.isRTL ? qsTr("نسخه: ") : qsTr("Version:")
+                                    text: root.theme.t("about.version")
                                     font.pixelSize: theme.fontSize.md
                                     color: theme.textPrimary
                                     Layout.preferredWidth: 110
@@ -235,7 +235,7 @@ Item {
                                 spacing: theme.spacing.sm
 
                                 Text {
-                                    text: theme.isRTL ? qsTr("تاریخ تولید: ") : qsTr("Build Date:")
+                                    text: root.theme.t("about.date")
                                     font.pixelSize: theme.fontSize.md
                                     color: theme.textPrimary
                                     Layout.preferredWidth: 110
@@ -293,7 +293,7 @@ Item {
                     Item { Layout.fillWidth: true }
 
                     CButton {
-                        text: theme.isRTL ? qsTr("بستن") : qsTr("Close")
+                        text: root.theme.t("actions.close")
                         theme: root.theme
                         backgroundColor: root.theme.surfaceAlt
                         onClicked: root.closeRequested()

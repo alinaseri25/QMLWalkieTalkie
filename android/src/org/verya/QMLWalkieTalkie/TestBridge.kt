@@ -20,8 +20,8 @@ object TestBridge {
     }
 
     @JvmStatic
-    fun postNotification(ctx: Context, title: String, message: String,notifyId: Int,alert: Boolean) {
-        val helper = NotificationHelper(ctx)
-        helper.show(title, message, notifyId,alert)
+    fun postNotification(ctx: Context, title: String, message: String,notifyId: Int, alert: Boolean, channel: String, start: String, stop: String) {
+        val helper = NotificationHelper(ctx, channel)
+        helper.show(title, message, notifyId, alert, start, stop)
     }
 }

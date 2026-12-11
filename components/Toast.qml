@@ -5,9 +5,12 @@ Rectangle {
 
     // ===== API =====
     // showMessage برای هر پیام دلخواه
-    function showMessage(success, msg) {
+    property string messageKey: ""
+    property var messageArgs: []
+    function showMessage(success, key, args) {
         root.isSuccess = success
-        toastText.text = (success ? "✅ " : "❌ ") + msg
+        messageKey = key
+        messageArgs = args || []
         toastAnim.restart()
     }
 
@@ -59,6 +62,7 @@ Rectangle {
 
     Text {
         id: toastText
+        text: messageKey ? (isSuccess ? "✅ " : "❌ ") + themeManager.t(messageKey, messageArgs) : ""
         anchors.centerIn: parent
         font.pixelSize: 14
         font.family: "Vazir"

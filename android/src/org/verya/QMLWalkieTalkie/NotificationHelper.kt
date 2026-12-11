@@ -10,7 +10,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
-class NotificationHelper(private val context: Context) {
+class NotificationHelper(private val context: Context, private val channelName: String) {
 
     private val channelId = "qt_channel_primary"
 
@@ -22,11 +22,9 @@ class NotificationHelper(private val context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "Qt JNI Notifications",
+                channelName,
                 NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Notifications generated from the C++ (Qt) layer via JNI"
-            }
+            )
 
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)
@@ -36,7 +34,7 @@ class NotificationHelper(private val context: Context) {
     /**
      * نمایش اعلان با دکمه‌ی اکشن (کلیک آن به JNI → C++ Callback می‌رود)
      */
-    fun show(title: String, message: String,notifyId: Int,alert: Boolean) {
+    fun show(title: String, message: String,notifyId: Int, alert: Boolean, start: String, stop: String) {
         // Intent و PendingIntent برای action (BroadcastReceiver)
         // STOP button
         val stopIntent = Intent(context, NotificationReceiver::class.java).apply {
@@ -80,8 +78,8 @@ class NotificationHelper(private val context: Context) {
             .setAutoCancel(true)
             .setContentIntent(openPendingIntent)
             // دکمه اکشن که BroadcastReceiver را فعال می‌کند
-            .addAction(android.R.drawable.ic_input_add, "STOP", stopPending)
-            .addAction(android.R.drawable.ic_input_add, "START", startPending)
+            .addAction(android.R.drawable.ic_input_add, stop, stopPending)
+            .addAction(android.R.drawable.ic_input_add, start, startPending)
             .setOnlyAlertOnce(!alert)
 
         // ارسال نوتیفیکیشن

@@ -14,15 +14,15 @@ Item {
     // ===== Localization Properties =====
     readonly property bool isRTL: theme.isRTL
 
-    readonly property string txtSettings:       isRTL ? "تنظیمات" : "Settings"
-    readonly property string txtUUIDLabel:      isRTL ? "شماره منحصر به فرد شما : " : "Your Unique ID: "
-    readonly property string txtInputSource:    isRTL ? "منبع صوت ورودی" : "Audio Input Source"
-    readonly property string txtOutputSource:   isRTL ? "منبع صوت خروجی" : "Audio Output Source"
-    readonly property string txtYourGroup:      isRTL ? "گروه شما" : "Your Group"
-    readonly property string txtTargetGroup:    isRTL ? "گروه دریافت کننده (255 برای ارسال به همه)" : "Target Group (255 for Broadcast)"
-    readonly property string txtBufferSize:     isRTL ? "حجم بافر خروجی" : "Output Buffer Size"
-    readonly property string txtCancel:         isRTL ? "رد کردن" : "Cancel"
-    readonly property string txtApply:          isRTL ? "تایید" : "Apply"
+    readonly property string txtSettings: theme.t("settings.title")
+    readonly property string txtUUIDLabel: theme.t("settings.uuid")
+    readonly property string txtInputSource: theme.t("settings.input")
+    readonly property string txtOutputSource: theme.t("settings.output")
+    readonly property string txtYourGroup: theme.t("settings.group")
+    readonly property string txtTargetGroup: theme.t("settings.target")
+    readonly property string txtBufferSize: theme.t("settings.buffer")
+    readonly property string txtCancel: theme.t("actions.cancel")
+    readonly property string txtApply: theme.t("actions.apply")
 
     // ===== State =====
     property int myId: 1
@@ -62,7 +62,7 @@ Item {
                         font.bold: true
                         color: theme.textPrimary
                         Layout.fillWidth: true
-                        horizontalAlignment: isRTL ? Text.AlignRight : Text.AlignLeft
+                        horizontalAlignment: Text.AlignLeft
                     }
                 }
             }
@@ -192,22 +192,13 @@ Item {
                     ComboBox {
                         Layout.fillWidth: true
                         model: [
-                            { text: "1KB", value: 1024 },
-                            { text: "2KB", value: 2048 },
-                            { text: "3KB", value: 3072 }
-                        ]
-
-                        Component.onCompleted: {
-                            if (currentIndex === -1)
-                                currentIndex = 0
-                            outputBufferSize = model[currentIndex].value
-                        }
-
-                        onCurrentIndexChanged: {
-                            if (currentIndex >= 0)
-                                outputBufferSize = model[currentIndex].value
-                        }
+                                   { text: "1KB", value: 1024 },
+                                   { text: "2KB", value: 2048 },
+                                   { text: "3KB", value: 3072 }
+                               ]
                         textRole: "text"
+                        currentIndex: root.outputBufferSize / 1024 - 1
+                        onActivated: index => root.outputBufferSize = (index + 1) * 1024
                     }
                 }
             }
