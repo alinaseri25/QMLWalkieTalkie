@@ -77,11 +77,17 @@ class AudioBackend : public QObject
 
 public:
     explicit AudioBackend(Translator &translator, QObject *parent = nullptr);
+    ~AudioBackend();
 
     QAbstractItemModel* inputDevicesModel();
     QAbstractItemModel* outputDevicesModel();
     void showMessageBox(const QString &message);
-    //Q_INVOKABLE bool startToShareCamera(void);
+    /*!
+     * \brief Starts or stops the camera stream.
+     * \param state true to select and start the configured camera; false to stop it.
+     */
+    Q_INVOKABLE void changeCameraState(bool state);
+    Q_INVOKABLE void requestCameraList(void);
 
 signals:
     void setWindowsTittle(const QString &Tittle);
@@ -117,12 +123,19 @@ signals:
      */
     void setVideoSink(QVideoSink *_sink = nullptr);
 
+    void cameraListRequest(void);
+
+    void cameraListResponse(const QVariantList &_cameras);
+    void reportFrameRate(int _FPS);
+
 public slots:
     void onSettingapplied(int myId,int sendToId,int inputDeviceIndex,int outputDeviceIndex,int outputBufferSize);
     void onStartSend();
     void onStopSend();
     void onSendMessage(QString _msg);
     void onQmlLoaded(void);
+
+    void onCameraStatusChanged(CameraState _state, const QString &_description);
 
 private:
     void refreshAudioDevices(void);
@@ -179,6 +192,10 @@ private slots:
     void onProcessPacketsTimerTimeout(void);
     void handleInputError(QAudio::Error err);
     void handleOutputError(QAudio::Error err);
+
+    void onCameraListResponse(const QVariantList &_cameras);
+    void onNewFrameRecieved(CameraFrame *_frame);
+    void onReportFrameRate(int _FPS);
 };
 
 #endif // AUDIOBACKEND_H

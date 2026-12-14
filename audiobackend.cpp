@@ -121,6 +121,15 @@ AudioBackend::AudioBackend(Translator &translator, QObject *parent)
 #endif
 }
 
+AudioBackend::~AudioBackend()
+{
+    if (worker.isRunning()) {
+        emit stopCamera();
+        worker.quit();
+        worker.wait();
+    }
+}
+
 QAbstractItemModel *AudioBackend::inputDevicesModel()
 {
     return &m_inputDevices;
@@ -226,7 +235,7 @@ void AudioBackend::onSendMessage(QString _msg)
 void AudioBackend::onQmlLoaded()
 {
     videoSink = nullptr;
-    QStringList permissions = {"android.permission.POST_NOTIFICATIONS","android.permission.RECORD_AUDIO"};
+    QStringList permissions = {"android.permission.POST_NOTIFICATIONS","android.permission.RECORD_AUDIO",QStringLiteral("android.permission.CAMERA")};
     askForPermission(permissions,125);
     emit setUUID(CurrentID);
 
@@ -237,13 +246,42 @@ void AudioBackend::onQmlLoaded()
         connect(this,&AudioBackend::stopCamera,&cam,&Camera::stopCamera);
         connect(this,&AudioBackend::setVideoSink,&cam,&Camera::setVideoSink);
         connect(this,&AudioBackend::startCamera,&cam,&Camera::startCamera);
-        //connect(&cam,&Camera::cameraStatusChanged,this,&uiBackend::onCameraStatusChanged);
+        connect(&cam,&Camera::cameraStatusChanged,this,&AudioBackend::onCameraStatusChanged);
+        connect(this,&AudioBackend::cameraListRequest,&cam,&Camera::camerListRequest);
+        connect(&cam,&Camera::cameraListResponse,this,&AudioBackend::onCameraListResponse);
+        connect(&cam,&Camera::reportFrameRate,this,&AudioBackend::onReportFrameRate);
 
         cam.moveToThread(&worker);
         worker.start(QThread::HighPriority);
     }
 
     emit setVideoSink(videoSink);
+}
+
+void AudioBackend::changeCameraState(bool state)
+{
+    if(state)
+    {
+        //emit cameraSelected(OutdoorStationRTSP);
+        emit startCamera();
+    }
+    else
+    {
+        emit stopCamera();
+    }
+}
+
+void AudioBackend::requestCameraList()
+{
+    emit cameraListRequest();
+}
+
+void AudioBackend::onCameraStatusChanged(CameraState _state, const QString &_description)
+{
+    if(_state == CameraState::Starting)
+    {
+        emit startCamera();
+    }
 }
 
 void AudioBackend::refreshAudioDevices()
@@ -658,4 +696,19 @@ void AudioBackend::handleOutputError(QAudio::Error err)
         initializeAudio();
         break;
     }
+}
+
+void AudioBackend::onCameraListResponse(const QVariantList &_cameras)
+{
+    emit cameraListResponse(_cameras);
+}
+
+void AudioBackend::onNewFrameRecieved(CameraFrame *_frame)
+{
+
+}
+
+void AudioBackend::onReportFrameRate(int _FPS)
+{
+    emit reportFrameRate(_FPS);
 }
