@@ -772,7 +772,9 @@ void AudioBackend::onCameraListResponse(const QVariantList &_cameras)
 
 void AudioBackend::onNewFrameRecieved(CameraFrame *_frame)
 {
-
+    _frame->inProgress.store(true, std::memory_order_release);
+    //use camera frame;
+    _frame->inProgress.store(true, std::memory_order_release);
 }
 
 void AudioBackend::onReportFrameRate(int _FPS)
