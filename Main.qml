@@ -38,6 +38,7 @@ ApplicationWindow {
 
     signal sendMessage(string msg)
     signal videoCallRequested()
+    onVideoCallRequested: audioBackend.changeCameraState(audioBackend.cameraStatus === "off")
 
     /* ========= STATE ========= */
     property bool handsFree: false
@@ -124,23 +125,28 @@ ApplicationWindow {
             anchors.right: pttButton.left
             anchors.rightMargin: appTheme.spacing.md
             anchors.verticalCenter: pttButton.verticalCenter
-            color: videoCallMouseArea.pressed
-                ? Qt.darker(appTheme.accentGreen, 1.25)
-                : appTheme.accentGreen
+            readonly property string status: audioBackend.cameraStatus
+            color: status === "on" ? appTheme.accentGreen
+                 : status === "off" ? appTheme.surfaceAlt : appTheme.accentOrange
+            Accessible.role: Accessible.Button
+            Accessible.name: appTheme.t("talk.video") + ": " + appTheme.t("camera." + status)
+            Accessible.onPressAction: if (status !== "stopping") window.videoCallRequested()
             border.color: appTheme.border
             border.width: 1
 
             Text {
                 anchors.centerIn: parent
-                text: "📹"
+                text: videoCallButton.status === "on" ? "📹✓" : videoCallButton.status === "off" ? "📹" : "…"
+                color: appTheme.textPrimary
                 font.pixelSize: appTheme.fontSize.lg
             }
 
             ToolTip.visible: videoCallMouseArea.containsMouse
-            ToolTip.text: appTheme.t("talk.video")
+            ToolTip.text: videoCallButton.Accessible.name
 
             MouseArea {
                 id: videoCallMouseArea
+                enabled: videoCallButton.status !== "stopping"
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: videoCallRequested()
@@ -302,7 +308,8 @@ ApplicationWindow {
 
         // ✅ اندازه منطقی دیالوگ
         width: 300
-        height: 400
+        height: Math.min(580, window.height - 24)
+        onAboutToShow: { contentItem.resetCamera(); audioBackend.requestCameraList() }
 
         // ✅ background واقعی Dialog
         background: Rectangle {
@@ -400,7 +407,7 @@ ApplicationWindow {
         stopSend.connect(audioBackend.onStopSend)
         sendMessage.connect(audioBackend.onSendMessage)
         qmlLoaded.connect(audioBackend.onQmlLoaded)
-        //videoCallButton.connect()
+
 
         qmlLoaded()
     }

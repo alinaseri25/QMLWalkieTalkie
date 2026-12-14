@@ -67,6 +67,10 @@ class AudioBackend : public QObject
 {
     Q_OBJECT
 
+    Q_PROPERTY(QString cameraStatus READ cameraStatus NOTIFY cameraStatusUpdated)
+    Q_PROPERTY(QVariantList availableCameras READ availableCameras NOTIFY cameraListResponse)
+    Q_PROPERTY(QString cameraKey READ cameraKey NOTIFY cameraPreferencesChanged)
+    Q_PROPERTY(QSize cameraSize READ cameraSize NOTIFY cameraPreferencesChanged)
     Q_PROPERTY(QAbstractItemModel* inputDevicesModel
                    READ inputDevicesModel
                        NOTIFY devicesChanged)
@@ -87,7 +91,13 @@ public:
      * \param state true to select and start the configured camera; false to stop it.
      */
     Q_INVOKABLE void changeCameraState(bool state);
+    QString cameraStatus() const { return captureStatus; }
+    QVariantList availableCameras() const { return cameraChoices; }
+    QString cameraKey() const { return preferredCamera; }
+    QSize cameraSize() const { return preferredSize; }
     Q_INVOKABLE void requestCameraList(void);
+    Q_INVOKABLE void selectedCamera(int camera, const QSize &size = {});
+    Q_INVOKABLE void selectedCameraURL(QString url);
 
 signals:
     void setWindowsTittle(const QString &Tittle);
@@ -102,7 +112,7 @@ signals:
      * \param _camera Camera index to select.
      * \param autoReconnect Whether the camera controller should reconnect automatically.
      */
-    void cameraSelected(int _camera, bool autoReconnect = false);
+    void cameraSelected(int index, bool reconnect, const QSize &size, const QByteArray &expectedId);
 
     /*!
      * \brief Selects a camera stream by its URL.
@@ -124,6 +134,8 @@ signals:
     void setVideoSink(QVideoSink *_sink = nullptr);
 
     void cameraListRequest(void);
+    void cameraStatusUpdated();
+    void cameraPreferencesChanged();
 
     void cameraListResponse(const QVariantList &_cameras);
     void reportFrameRate(int _FPS);
@@ -176,6 +188,12 @@ private:
 
     QString CurrentID;
 
+    void setCaptureStatus(const QString &status);
+    QString captureStatus = "off", preferredCamera, activeCamera;
+    QSize preferredSize;
+    QVariantList cameraChoices;
+    QMediaDevices mediaDevices;
+    QTimer startTimeout;
     Camera cam;
     QThread worker;
     QVideoSink *videoSink;

@@ -31,6 +31,13 @@ Item {
     property int outputDeviceIndex: 0
     property int outputBufferSize: 1024
 
+    property string draftKey: ""
+    property size draftSize: Qt.size(-1, -1)
+    function resetCamera() {
+        draftKey = backend.cameraKey
+        draftSize = backend.cameraSize
+    }
+
     signal applyClicked(int myId, int sendToId, int inputDeviceIndex, int outputDeviceIndex, int outputBufferSize)
     signal cancelClicked()
 
@@ -67,11 +74,18 @@ Item {
                 }
             }
 
-            // ===== Content =====
+            ScrollView {
+                id: scroll
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.margins: theme.spacing.sm
+                contentWidth: availableWidth
+                clip: true
+
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.margins: theme.spacing.md
+                width: scroll.availableWidth
                 spacing: theme.spacing.md
 
                 ColumnLayout {
@@ -147,6 +161,43 @@ Item {
                     }
                 }
 
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    enabled: root.backend.cameraStatus === "off"
+                    spacing: theme.spacing.xs
+                    Text { text: theme.t("camera.device"); color: theme.textSecondary }
+                    ComboBox {
+                        id: cameraPicker
+                        objectName: "cameraDevicePicker"
+                        Layout.fillWidth: true
+                        model: root.backend.availableCameras
+                        textRole: "description"
+                        valueRole: "deviceKey"
+                        currentIndex: {
+                            const idx = model.findIndex(device => device.deviceKey === root.draftKey)
+                            return idx >= 0 ? idx : (model.length ? 0 : -1)
+                        }
+                        displayText: count ? currentText : theme.t("camera.none")
+                        enabled: count > 0
+                        onActivated: {
+                            root.draftKey = currentValue
+                            root.draftSize = Qt.size(-1, -1)
+                        }
+                    }
+                    Text { text: theme.t("camera.size"); color: theme.textSecondary }
+                    ComboBox {
+                        id: sizePicker
+                        objectName: "cameraSizePicker"
+                        Layout.fillWidth: true
+                        enabled: cameraPicker.count > 0
+                        readonly property var sizes: cameraPicker.model[cameraPicker.currentIndex]?.sizes ?? []
+                        model: [theme.t("camera.autoSize")].concat(sizes.map(size => size.width + " × " + size.height))
+                        currentIndex: sizes.findIndex(size => size.width === root.draftSize.width
+                                                      && size.height === root.draftSize.height) + 1
+                        onActivated: index => root.draftSize = index ? sizes[index - 1] : Qt.size(-1, -1)
+                    }
+                }
+
                 // My ID
                 ColumnLayout {
                     spacing: theme.spacing.xs
@@ -203,6 +254,8 @@ Item {
                 }
             }
 
+            }
+
             // ===== Footer =====
             Rectangle {
                 Layout.fillWidth: true
@@ -238,13 +291,16 @@ Item {
                             theme: root.theme
                             Layout.fillWidth: true
                             backgroundColor: root.theme.surfaceAlt
-                            onClicked: root.applyClicked(
+                            onClicked: {
+                                if (cameraPicker.enabled && cameraPicker.currentIndex >= 0)
+                                    root.backend.selectedCamera(cameraPicker.currentIndex, sizePicker.currentIndex > 0 ? root.draftSize : Qt.size(-1, -1))
+                                root.applyClicked(
                                 myId,
                                 sendToId,
                                 inputDeviceIndex,
                                 outputDeviceIndex,
-                                outputBufferSize
-                            )
+                                outputBufferSize)
+                            }
                         }
                     }
                 }

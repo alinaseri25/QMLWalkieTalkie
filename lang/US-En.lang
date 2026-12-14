@@ -3,6 +3,18 @@
     "title": "Walkie Talkie",
     "language": "Language"
   },
+  "camera": {
+    "device": "Camera",
+    "size": "Image size",
+    "none": "No camera available",
+    "autoSize": "Automatic",
+    "on": "Camera connected",
+    "off": "Camera disconnected",
+    "pending": "Connecting…",
+    "stopping": "Disconnecting…",
+    "lost": "Camera connection lost.",
+    "failed": "Could not start the camera."
+  },
   "talk": {
     "active": "Transmitting…",
     "press": "Press to talk",

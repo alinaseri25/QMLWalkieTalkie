@@ -3,6 +3,18 @@
     "title": "对讲机",
     "language": "语言"
   },
+  "camera": {
+    "device": "摄像头",
+    "size": "画面尺寸",
+    "none": "无可用摄像头",
+    "autoSize": "自动",
+    "on": "摄像头已连接",
+    "off": "摄像头已断开",
+    "pending": "正在连接…",
+    "stopping": "正在断开…",
+    "lost": "摄像头连接已中断。",
+    "failed": "无法启动摄像头。"
+  },
   "talk": {
     "active": "正在发射…",
     "press": "按住说话",

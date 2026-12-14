@@ -68,6 +68,13 @@ AudioBackend::AudioBackend(Translator &translator, QObject *parent)
     : QObject{parent}, translator(translator)
 {
     qWarning() << QString("app version : %1").arg(VERSION_STRING);
+    QSettings preferences("Verya", "QMLWalkieTalkie");
+    preferredCamera = preferences.value("camera/device").toString();
+    preferredSize = preferences.value("camera/size").toSize();
+    startTimeout.setSingleShot(true);
+    connect(&startTimeout, &QTimer::timeout, this, [this] {
+        if (captureStatus == "pending") onCameraStatusChanged(Error, {});
+    });
     CurrentID = getOrCreatePersistentId();
     _myId = 1;
     _sendToId = 255;
@@ -124,7 +131,11 @@ AudioBackend::AudioBackend(Translator &translator, QObject *parent)
 AudioBackend::~AudioBackend()
 {
     if (worker.isRunning()) {
-        emit stopCamera();
+        disconnect(&cam, nullptr, this, nullptr);
+        QMetaObject::invokeMethod(&cam, [this] {
+            cam.stopCamera();
+            cam.moveToThread(thread());
+        }, Qt::BlockingQueuedConnection);
         worker.quit();
         worker.wait();
     }
@@ -241,7 +252,8 @@ void AudioBackend::onQmlLoaded()
 
     if(!worker.isRunning())
     {
-        connect(this,qOverload<int,bool>(&AudioBackend::cameraSelected),&cam,qOverload<int,bool>(&Camera::cameraSelected));
+        connect(this, qOverload<int,bool,const QSize&,const QByteArray&>(&AudioBackend::cameraSelected),
+                &cam, qOverload<int,bool,const QSize&,const QByteArray&>(&Camera::cameraSelected));
         connect(this,qOverload<const QString&,bool>(&AudioBackend::cameraSelected),&cam,qOverload<const QString&,bool>(&Camera::cameraSelected));
         connect(this,&AudioBackend::stopCamera,&cam,&Camera::stopCamera);
         connect(this,&AudioBackend::setVideoSink,&cam,&Camera::setVideoSink);
@@ -251,24 +263,54 @@ void AudioBackend::onQmlLoaded()
         connect(&cam,&Camera::cameraListResponse,this,&AudioBackend::onCameraListResponse);
         connect(&cam,&Camera::reportFrameRate,this,&AudioBackend::onReportFrameRate);
 
+        connect(&mediaDevices, &QMediaDevices::videoInputsChanged, this, &AudioBackend::requestCameraList);
         cam.moveToThread(&worker);
         worker.start(QThread::HighPriority);
     }
 
     emit setVideoSink(videoSink);
+    requestCameraList();
 }
 
 void AudioBackend::changeCameraState(bool state)
 {
-    if(state)
-    {
-        //emit cameraSelected(OutdoorStationRTSP);
-        emit startCamera();
-    }
-    else
-    {
+    if (state && captureStatus == "off") {
+        if (cameraChoices.isEmpty()) { emit debugMessage(false, "camera.none"); return; }
+        const QString key = preferredCamera.isEmpty()
+            ? cameraChoices.first().toMap().value("deviceKey").toString() : preferredCamera;
+        int index = 0;
+        while (index < cameraChoices.size() && cameraChoices.at(index).toMap().value("deviceKey").toString() != key)
+            ++index;
+        if (index == cameraChoices.size()) { emit debugMessage(false, "camera.none"); return; }
+        activeCamera = key;
+        setCaptureStatus("pending");
+        startTimeout.start(10000);
+        emit cameraSelected(index, false, preferredSize, QByteArray::fromHex(key.toLatin1()));
+    } else if (!state && (captureStatus == "on" || captureStatus == "pending")) {
+        startTimeout.stop();
+        setCaptureStatus("stopping");
         emit stopCamera();
     }
+}
+
+void AudioBackend::selectedCamera(int index, const QSize &size)
+{
+    if (captureStatus != "off" || index < 0 || index >= cameraChoices.size()) return;
+    const auto entry = cameraChoices.at(index).toMap();
+    if (size.isValid() && !entry.value("sizes").toList().contains(size)) return;
+    preferredCamera = entry.value("deviceKey").toString();
+    preferredSize = size;
+    QSettings settings("Verya", "QMLWalkieTalkie");
+    settings.setValue("camera/device", preferredCamera);
+    settings.setValue("camera/size", size);
+    emit cameraPreferencesChanged();
+}
+
+void AudioBackend::setCaptureStatus(const QString &status)
+{
+    if (captureStatus == status) return;
+    captureStatus = status;
+    emit cameraStatusUpdated();
 }
 
 void AudioBackend::requestCameraList()
@@ -276,11 +318,30 @@ void AudioBackend::requestCameraList()
     emit cameraListRequest();
 }
 
+void AudioBackend::selectedCameraURL(QString url)
+{
+    emit cameraSelected(url);
+}
+
 void AudioBackend::onCameraStatusChanged(CameraState _state, const QString &_description)
 {
-    if(_state == CameraState::Starting)
-    {
+    if (_state == Starting && captureStatus != "stopping") {
+        setCaptureStatus("pending");
         emit startCamera();
+    } else if (_state == Running && captureStatus == "pending") {
+        startTimeout.stop();
+        setCaptureStatus("on");
+    } else if ((_state == Error || _state == Stopped) &&
+               (captureStatus == "on" || (_state == Error && captureStatus == "pending"))) {
+        const bool wasRunning = captureStatus == "on";
+        if (!_description.isEmpty()) qWarning() << _description;
+        startTimeout.stop();
+        setCaptureStatus("stopping");
+        emit debugMessage(false, wasRunning ? "camera.lost" : "camera.failed");
+        emit stopCamera();
+    } else if (_state == Stopped && captureStatus == "stopping") {
+        activeCamera.clear();
+        setCaptureStatus("off");
     }
 }
 
@@ -700,7 +761,13 @@ void AudioBackend::handleOutputError(QAudio::Error err)
 
 void AudioBackend::onCameraListResponse(const QVariantList &_cameras)
 {
+    cameraChoices = _cameras;
     emit cameraListResponse(_cameras);
+    if (captureStatus == "on" || captureStatus == "pending") {
+        for (const auto &choice : cameraChoices)
+            if (choice.toMap().value("deviceKey").toString() == activeCamera) return;
+        onCameraStatusChanged(Error, {});
+    }
 }
 
 void AudioBackend::onNewFrameRecieved(CameraFrame *_frame)
