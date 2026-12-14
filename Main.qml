@@ -400,6 +400,7 @@ ApplicationWindow {
         stopSend.connect(audioBackend.onStopSend)
         sendMessage.connect(audioBackend.onSendMessage)
         qmlLoaded.connect(audioBackend.onQmlLoaded)
+        videoCallButton.connect()
 
         qmlLoaded()
     }

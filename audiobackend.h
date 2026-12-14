@@ -56,6 +56,9 @@
 #include <QtCore/qnativeinterface.h>
 #endif
 
+// ---------- camer ----------
+#include <../../QtLibraries/camera/camera.h>
+
 #define BufferSize 3000
 #define PortNumber 1255
 
@@ -78,6 +81,7 @@ public:
     QAbstractItemModel* inputDevicesModel();
     QAbstractItemModel* outputDevicesModel();
     void showMessageBox(const QString &message);
+    Q_INVOKABLE bool startToShareCamera(void);
 
 signals:
     void setWindowsTittle(const QString &Tittle);
@@ -86,6 +90,32 @@ signals:
     void debugMessage(bool _state,const QString &key, const QVariantList &args = {});
     void newTextMessage(const QString &_msg,const QString &_frm);
     void setUUID(const QString &UUID);
+
+    /*!
+     * \brief Selects a camera by its numeric index.
+     * \param _camera Camera index to select.
+     * \param autoReconnect Whether the camera controller should reconnect automatically.
+     */
+    void cameraSelected(int _camera, bool autoReconnect = false);
+
+    /*!
+     * \brief Selects a camera stream by its URL.
+     * \param url Stream URL to open.
+     * \param autoReconnect Whether the camera controller should reconnect automatically.
+     */
+    void cameraSelected(const QString &url, bool autoReconnect = false);
+
+    /*! \brief Requests that the camera stream stop. */
+    void stopCamera(void);
+
+    /*! \brief Requests that the camera stream start. */
+    void startCamera(void);
+
+    /*!
+     * \brief Supplies the QML video sink to the camera controller.
+     * \param _sink Video sink supplied by QML; nullptr asks the camera controller to create an internal sink.
+     */
+    void setVideoSink(QVideoSink *_sink = nullptr);
 
 public slots:
     void onSettingapplied(int myId,int sendToId,int inputDeviceIndex,int outputDeviceIndex,int outputBufferSize);
@@ -132,6 +162,10 @@ private:
     QIODevice *m_output = nullptr;
 
     QString CurrentID;
+
+    Camera cam;
+    QThread worker;
+    QVideoSink *videoSink;
 
 #ifdef Q_OS_ANDROID
     QJniObject g_wifiLock;

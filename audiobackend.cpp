@@ -225,9 +225,25 @@ void AudioBackend::onSendMessage(QString _msg)
 
 void AudioBackend::onQmlLoaded()
 {
+    videoSink = nullptr;
     QStringList permissions = {"android.permission.POST_NOTIFICATIONS","android.permission.RECORD_AUDIO"};
     askForPermission(permissions,125);
     emit setUUID(CurrentID);
+
+    if(!worker.isRunning())
+    {
+        connect(this,qOverload<int,bool>(&AudioBackend::cameraSelected),&cam,qOverload<int,bool>(&Camera::cameraSelected));
+        connect(this,qOverload<const QString&,bool>(&AudioBackend::cameraSelected),&cam,qOverload<const QString&,bool>(&Camera::cameraSelected));
+        connect(this,&AudioBackend::stopCamera,&cam,&Camera::stopCamera);
+        connect(this,&AudioBackend::setVideoSink,&cam,&Camera::setVideoSink);
+        connect(this,&AudioBackend::startCamera,&cam,&Camera::startCamera);
+        //connect(&cam,&Camera::cameraStatusChanged,this,&uiBackend::onCameraStatusChanged);
+
+        cam.moveToThread(&worker);
+        worker.start(QThread::HighPriority);
+    }
+
+    emit setVideoSink(videoSink);
 }
 
 void AudioBackend::refreshAudioDevices()
