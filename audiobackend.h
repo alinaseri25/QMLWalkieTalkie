@@ -81,7 +81,7 @@ public:
     QAbstractItemModel* inputDevicesModel();
     QAbstractItemModel* outputDevicesModel();
     void showMessageBox(const QString &message);
-    Q_INVOKABLE bool startToShareCamera(void);
+    //Q_INVOKABLE bool startToShareCamera(void);
 
 signals:
     void setWindowsTittle(const QString &Tittle);
